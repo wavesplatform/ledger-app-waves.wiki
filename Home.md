@@ -24,7 +24,7 @@ make BOLOS_ENV=/opt/ledger-blue/ BOLOS_SDK=/home/nanos-secure-sdk
 
 That's all!
 
-Now you can copy it to host from the docker container (replace your container id) and install to your ledger (you need to connect it to pc, unlock and be on the main menu screen, not in the app):
+Now you can copy it to host from the docker container (replace your container id) and install to your ledger (you need to connect it to pc, unlock and be on the main menu screen, not in the app and python 2.7 with ledgerblue package also):
 
 ```
 docker cp 98bee12f0417:/home/ledger/nanos-app-waves/bin/app.hex .
@@ -43,3 +43,5 @@ Then install the dependencies:
 ```pip install -r python2.7-dependencies.txt --no-index```. 
 
 Then enter the Waves app on your ledger and start `python/ledger-waves.py` script.
+
+ps `keys_test.py` and `burst_curve25519.py` scripts uses python 3.6, Jake used it
