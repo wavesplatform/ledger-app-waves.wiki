@@ -80,4 +80,4 @@ You should pick one for your project language:
 * [Python](https://github.com/LedgerHQ/blue-loader-python)
 * [.NET](https://github.com/LedgerHQ/ledger-dotnet-api)
 
-[There](https://github.com/wavesplatform/nanos-app-waves/blob/master/python/ledger-waves.py) is a test Python realization of communication with ledger Waves app.
+[There](https://github.com/wavesplatform/nanos-app-waves/blob/master/python/ledger-waves.py) is a test Python implementation of communication with ledger Waves app.
