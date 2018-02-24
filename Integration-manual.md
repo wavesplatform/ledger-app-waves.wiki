@@ -71,3 +71,13 @@ Example:
 <= 87b43e64d13ae8018afecca71c03e43e74e0fee2e68196983d5d428304785b9f7e7a2d1e668cc6170b53b0f8519eaf5b0287fc61a102325449c6fabf1acbb40e9000
 signature 87b43e64d13ae8018afecca71c03e43e74e0fee2e68196983d5d428304785b9f7e7a2d1e668cc6170b53b0f8519eaf5b0287fc61a102325449c6fabf1acbb40e
 ```
+
+# Communication library
+
+You should pick one for your project language:
+
+* [JS](https://github.com/LedgerHQ/ledgerjs)
+* [Python](https://github.com/LedgerHQ/blue-loader-python)
+* [.NET](https://github.com/LedgerHQ/ledger-dotnet-api)
+
+[There](https://github.com/wavesplatform/nanos-app-waves/blob/master/python/ledger-waves.py) is a test Python realization of communication with ledger Waves app.
