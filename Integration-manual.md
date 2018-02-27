@@ -20,7 +20,7 @@ Waves uses ED25519 signature with X25519 keys (Montgomery form), but Ledger (lik
 * [Java](https://github.com/muquit/libsodium-jna) 
 * [Other languages Libsodium bindings](https://download.libsodium.org/doc/bindings_for_other_languages/)
 
-I use the ED25519 keys and the signature inside the Ledger application, then you need to convert the keys from the device to X25519 format using that function on the client side.
+I use the ED25519 keys and the signature inside the Ledger application, then you need to convert the keys from the device to X25519 format using that function on the client side. Looks like the ED25519 algo from Ledger SDK already installs 'sign' bit into the signature from the public key, so no any additional convertation for signature are needed ([unlike the signature of libsodium](https://gist.github.com/Tolsi/d64fcb09db4ead75e5eeeab445284c93)).
 
 ## Getting a public key
 
