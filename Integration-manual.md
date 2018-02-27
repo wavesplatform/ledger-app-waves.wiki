@@ -10,6 +10,18 @@ The source code for the application is contained in this repository. The build a
 
 At this moment (the application is in development), there are 2 commands: obtaining a public key (also returns a private key and the test message signature for debugging, in production it is necessary to remove) and the signature of the passed message.
 
+# Cryptography protocol
+
+Waves uses ED25519 signature with X25519 keys (Montgomery form), but Ledger (like most of integrated cryptography devices) don't support X25519 keys. But there're the libraries with conversion functions from ED25519 keys to X25519 (Curve25519) `crypto_sign_ed25519_pk_to_curve25519(curve25519_pk, ed25519_pk)` for public key and
+`crypto_sign_ed25519_sk_to_curve25519(curve25519_sk, ed25519_skpk)` for private key:
+
+* [C](https://download.libsodium.org/doc/advanced/ed25519-curve25519.html)
+* [JS](https://github.com/dchest/ed2curve-js)
+* [Java](https://github.com/muquit/libsodium-jna) 
+* [Other languages Libsodium bindings](https://download.libsodium.org/doc/bindings_for_other_languages/)
+
+I use the ED25519 keys and the signature inside the Ledger application, then you need to convert the keys from the device to X25519 format using that function on the client side.
+
 ## Getting a public key
 
 hex message bytes
