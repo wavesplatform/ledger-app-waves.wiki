@@ -22,66 +22,82 @@ Waves uses ED25519 signature with X25519 keys (Montgomery form), but Ledger (lik
 
 I use the ED25519 keys and the signature inside the Ledger application, then you need to convert the keys from the device to X25519 format using that function on the client side. Looks like the ED25519 algo from Ledger SDK already installs 'sign' bit into the signature from the public key, so no any additional convertation for signature are needed ([unlike the signature of libsodium](https://gist.github.com/Tolsi/d64fcb09db4ead75e5eeeab445284c93)).
 
+Service statuses:
+```
+SW_OK 0x9000
+SW_CONDITIONS_NOT_SATISFIED 0x6985
+SW_INCORRECT_P1_P2 0x6A86
+SW_INS_NOT_SUPPORTED 0x6D00
+SW_CLA_NOT_SUPPORTED  0x6E00
+SW_SECURITY_STATUS_NOT_SATISFIED 0x6982
+```
+
 ## Getting a public key
 
 hex message bytes
 
-`80 04 000000`
+`80 04 80 00 14 8000002c80579bfc800000008000000080000001`
+
+80 [command: 1 byte: 04 hex] [last command message: 1 byte: 80 hex] [unused: 1 byte: 00 hex] [payload size: 1 byte: 14 hex: 20 bytes] [bip32 path bytes: 20 bytes: ...]
 
 ### Answer
 
 If request success:
 
-`[32 bytes public key] [32 bytes private key] [64 bytes signature] 9000`
+`[public key bytes: 32 bytes] [base58 address bytes: 35 bytes] [service status: 2 bytes: should be 9000 = SW_OK]`
 
 The error code will returns in error cause. 
 
 # Example:
 
 ```
-=> 8004000000
-<= d0e04a0c8c1c8f78c893548df9c3890b0ec77de234548b670aa36512c9a66e67353b7f52aae133cb8643abb7bebd6b6d5e9c0ed3f1b7962d0b7a8d5c86068d18ae0d77c072456b3da3b651dfbb0a9229fc295c7c3cef5b3964a2ce64c54ccf569b240cb122c7a9b8da3aac1c8bf11f9571a5210283c66ace0979a870af9dd70b9000
-publicKey: d0e04a0c8c1c8f78c893548df9c3890b0ec77de234548b670aa36512c9a66e67
-privateKey: 353b7f52aae133cb8643abb7bebd6b6d5e9c0ed3f1b7962d0b7a8d5c86068d18
-signature: ae0d77c072456b3da3b651dfbb0a9229fc295c7c3cef5b3964a2ce64c54ccf569b240cb122c7a9b8da3aac1c8bf11f9571a5210283c66ace0979a870af9dd70b
+=> 80048000148000002c80579bfc800000008000000080000001
+<= 3897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e3350444365616b57636b52764b357656654a6e4379315232724531757442634a4d77749000
+publicKey (base58): 4ovEU8YpbHTurwzw8CDZaCD7m6LpyMTC4nrJcgDHb4Jh
+address: 3PDCeakWckRvK5vVeJnCy1R2rE1utBcJMwt
 ```
 
 ## Sign message
 
 Big message should be chunked by 128 bytes
 
-hex message for chunks
+hex message for first part
 
-`80 02 00 00 [chunk size byte] [chunk bytes]`
+`80 02 00 00 7b 8000 002c...`
+
+`80 02 [not last command message: 1 byte: 00 hex] [unused: 1 byte: 00 hex] [payload size byte: 7b hex: 123 bytes] [bip32 path bytes: 20 bytes: ...] [amount decimals: 1 byte] [fee decimals: 1 byte] [tx chunk bytes: 101 bytes]`
+
+hex message for next parts
+
+`80 02 [not last command message: 1 byte: 00 hex] [unused: 1 byte: 00 hex] [payload size byte: 7b hex: 123 bytes] [tx chunk bytes: 123 bytes]`
 
 hex message for last part
 
-`80 02 80 00 [chunk size byte] [chunk bytes]`
+`80 02 80 00 18 3ed87...`
+
+`80 02 [last command message: 1 byte: 80 hex] [unused: 1 byte: 00 hex] [payload size byte: 18 hex: 24 bytes] [last 24 tx bytes]`
+
+For signing order add byte `252` before first byte of payload data, for some data - `253`, for request - `254`, for message - `255`. This byte will not be signed, it tells the device what type of message it is sent to display in the user interface. Nothing needs to be transferred for transactions, the first byte of the tx body data is the transaction type and it will be signed as expected.
 
 ### Answer
 
-`9000` after each chunk
+`SW_OK` (9000) after each chunk
 
-`[64 bytes signature] 9000` after last one
+`[signature: 64 bytes] [service status: should be 9000 = SW_OK]` after last one
 
-The error code will returns in error cause.
+The error code will returns in error cause:
+
+`SW_CONDITIONS_NOT_SATISFIED` (6985) if tx max size reached (650 bytes for now)
 
 Example:
 
 ```
-=> 8002000080a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03
+=> 800200007b8000002c80579bfc8000000080000000800000010808043897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da1ca8737e159b76
 <= 9000
-=> 8002000080a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03
-<= 9000
-=> 8002000080a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03
-<= 9000
-=> 8002000080a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03
-<= 9000
-=> 8002000080a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03a548b271aaec21b6297e381f22e69327c4cb135087c93683e60a1cf820d4c52a0619d4ef7330f9cedd69eda092839d21c8cee1891025e760c8aaab57b4a6ad03
-<= 9000
-=> 800280000411111111
-<= 87b43e64d13ae8018afecca71c03e43e74e0fee2e68196983d5d428304785b9f7e7a2d1e668cc6170b53b0f8519eaf5b0287fc61a102325449c6fabf1acbb40e9000
-signature 87b43e64d13ae8018afecca71c03e43e74e0fee2e68196983d5d428304785b9f7e7a2d1e668cc6170b53b0f8519eaf5b0287fc61a102325449c6fabf1acbb40e
+=> 80028000183ed87810231ea189c0bce5352d630abc0006707269766574
+<= 3fadbf76acb7d05289bf6d43fc5a702564415fa3b7ce26bbfcdc1b79ec6827ba9d4758e586f63004c0dd1a9d937034ed48c3d989d0278f9bfe89c3040e87558a9000
+signature 2Gqr8cjpGUwxgRPjnjb9FGcKBQr7tvSQmZwo17fV5Krd9LQnScDAQyc9wg43DrBRqN1bdFqTqJKXfj44sq4LG4pH
+
 ```
 
 # Communication library
