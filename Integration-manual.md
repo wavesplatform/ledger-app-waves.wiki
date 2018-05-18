@@ -25,7 +25,9 @@ I use the ED25519 keys and the signature inside the Ledger application, then you
 Service statuses:
 ```
 SW_OK 0x9000
+SW_USER_CANCELLED 0x9100
 SW_CONDITIONS_NOT_SATISFIED 0x6985
+SW_BUFFER_OVERFLOW 0x6990
 SW_INCORRECT_P1_P2 0x6A86
 SW_INS_NOT_SUPPORTED 0x6D00
 SW_CLA_NOT_SUPPORTED  0x6E00
@@ -46,7 +48,13 @@ If request success:
 
 `[public key bytes: 32 bytes] [base58 address bytes: 35 bytes] [service status: 2 bytes: should be 9000 = SW_OK]`
 
-The error code will returns in error cause. 
+or
+
+`SW_USER_CANCELLED` (9100) if user canceled the request
+
+The error code will returns in error cause.
+
+`SW_CONDITIONS_NOT_SATISFIED` (6985) if some required condition was failed
 
 # Example:
 
@@ -55,6 +63,11 @@ The error code will returns in error cause.
 <= 3897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e3350444365616b57636b52764b357656654a6e4379315232724531757442634a4d77749000
 publicKey (base58): 4ovEU8YpbHTurwzw8CDZaCD7m6LpyMTC4nrJcgDHb4Jh
 address: 3PDCeakWckRvK5vVeJnCy1R2rE1utBcJMwt
+```
+
+```
+=> 80048000148000002c80579bfc800000008000000080000001
+<= 9100
 ```
 
 ## Sign message
@@ -85,9 +98,14 @@ For signing order add byte `252` before first byte of payload data, for some dat
 
 `[signature: 64 bytes] [service status: should be 9000 = SW_OK]` after last one
 
-The error code will returns in error cause:
+or
 
-`SW_CONDITIONS_NOT_SATISFIED` (6985) if tx max size reached (650 bytes for now)
+`SW_USER_CANCELLED` (9100) if user canceled the request
+
+The error code will returns in error cause.
+
+`SW_CONDITIONS_NOT_SATISFIED` (6985) if some required condition was failed
+`SW_BUFFER_OVERFLOW` (6990) if max transaction size was reached (650 bytes for now)
 
 Example:
 
@@ -97,7 +115,13 @@ Example:
 => 80028000183ed87810231ea189c0bce5352d630abc0006707269766574
 <= 3fadbf76acb7d05289bf6d43fc5a702564415fa3b7ce26bbfcdc1b79ec6827ba9d4758e586f63004c0dd1a9d937034ed48c3d989d0278f9bfe89c3040e87558a9000
 signature 2Gqr8cjpGUwxgRPjnjb9FGcKBQr7tvSQmZwo17fV5Krd9LQnScDAQyc9wg43DrBRqN1bdFqTqJKXfj44sq4LG4pH
+```
 
+```
+=> 800200007b8000002c80579bfc8000000080000000800000010808043897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da1ca8737e159b76
+<= 9000
+=> 80028000183ed87810231ea189c0bce5352d630abc0006707269766574
+<= 9100
 ```
 
 # Communication library
