@@ -1,4 +1,6 @@
-# Setup env
+# Setup env and test
+
+## Build
 
 I think this can be repeated under the Mac OS X or linux.
 
@@ -37,10 +39,14 @@ make delete
 make load
 ```
 
+## Run test app
+
 Now you can try to communicate with it using python script, you need to install the dependencies:
 
 
-```pip install -r python2.7-dependencies.txt --no-index``` 
+```
+pip install -r python2.7-dependencies.txt --no-index
+``` 
 
 Then enter the Waves app on your ledger and start `python/ledger-waves.py` script.
 
