@@ -22,6 +22,8 @@ Waves uses ED25519 signature with X25519 keys (Montgomery form), but Ledger (lik
 
 I use the ED25519 keys and the signature inside the Ledger application, then you need to convert the keys from the device to X25519 format using that function on the client side. Looks like the ED25519 algo from Ledger SDK already installs 'sign' bit into the signature from the public key, so no any additional convertation for signature are needed ([unlike the signature of libsodium](https://gist.github.com/Tolsi/d64fcb09db4ead75e5eeeab445284c93)).
 
+# Ledger app protocol
+
 Service statuses:
 ```
 SW_OK 0x9000
@@ -33,6 +35,10 @@ SW_INS_NOT_SUPPORTED 0x6D00
 SW_CLA_NOT_SUPPORTED  0x6E00
 SW_SECURITY_STATUS_NOT_SATISFIED 0x6982
 ```
+
+## bip32 path
+
+bip32 path bytes are the bytes of 5 int values. Waves bip32 path prefix is [`5741564' = 0x80579bfc`](https://github.com/satoshilabs/slips/blob/master/slip-0044.md), so the bip32 path of first used address on the device is `44'/5741564'/0'/0'/1'`. In bytes this is `0x8000002c80579bfc800000008000000080000001`.
 
 ## Getting a public key
 
