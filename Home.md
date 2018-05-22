@@ -8,7 +8,7 @@ You must install docker and python 2.7 for debug script.
 
 Then start the ledger docker container at host with attached working directory:
 ```
-docker run -t -v ~/Documents/ledger:/home/ledger -i tolsi/ledger-devenv
+docker run -t -v ~/Documents/ledger:/home/ledger -i tolsi/ledger-devenv:latest
 ```
 
 Then go to project path (for example `/home/ledger/nanos-app-waves`) and build it:
