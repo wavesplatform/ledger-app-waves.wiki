@@ -64,6 +64,7 @@ The error code will returns in error cause.
 
 # Example:
 
+Approved request:
 ```
 => 80048000148000002c80579bfc800000008000000080000001
 <= 3897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e3350444365616b57636b52764b357656654a6e4379315232724531757442634a4d77749000
@@ -71,6 +72,7 @@ publicKey (base58): 4ovEU8YpbHTurwzw8CDZaCD7m6LpyMTC4nrJcgDHb4Jh
 address: 3PDCeakWckRvK5vVeJnCy1R2rE1utBcJMwt
 ```
 
+Denied request:
 ```
 => 80048000148000002c80579bfc800000008000000080000001
 <= 9100
