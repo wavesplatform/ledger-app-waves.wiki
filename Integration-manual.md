@@ -40,7 +40,7 @@ hex message bytes
 
 `80 04 80 00 14 8000002c80579bfc800000008000000080000001`
 
-80 [command: 1 byte: 04 hex] [last command message: 1 byte: 80 hex] [unused: 1 byte: 00 hex] [payload size: 1 byte: 14 hex: 20 bytes] [bip32 path bytes: 20 bytes: ...]
+80 [command: 1 byte: 04 hex] [ask user confirmation: 1 byte: 01 hex] [unused: 1 byte: 00 hex] [payload size: 1 byte: 14 hex: 20 bytes] [bip32 path bytes: 20 bytes: ...]
 
 ### Answer
 
