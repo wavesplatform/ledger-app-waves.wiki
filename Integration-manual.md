@@ -44,7 +44,7 @@ bip32 path bytes are the bytes of 5 int values. Waves bip32 path prefix is [`574
 
 hex message bytes
 
-`80 04 80 00 14 8000002c80579bfc800000008000000080000001`
+`80 04 01 00 14 8000002c80579bfc800000008000000080000001`
 
 80 [command: 1 byte: 04 hex] [ask user confirmation: 1 byte: 01 hex] [unused: 1 byte: 00 hex] [payload size: 1 byte: 14 hex: 20 bytes] [bip32 path bytes: 20 bytes: ...]
 
@@ -66,7 +66,7 @@ The error code will returns in error cause.
 
 Approved request:
 ```
-=> 80048000148000002c80579bfc800000008000000080000001
+=> 80040000148000002c80579bfc800000008000000080000001
 <= 3897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e3350444365616b57636b52764b357656654a6e4379315232724531757442634a4d77749000
 publicKey (base58): 4ovEU8YpbHTurwzw8CDZaCD7m6LpyMTC4nrJcgDHb4Jh
 address: 3PDCeakWckRvK5vVeJnCy1R2rE1utBcJMwt
@@ -74,7 +74,7 @@ address: 3PDCeakWckRvK5vVeJnCy1R2rE1utBcJMwt
 
 Denied request:
 ```
-=> 80048000148000002c80579bfc800000008000000080000001
+=> 80040000148000002c80579bfc800000008000000080000001
 <= 9100
 ```
 
