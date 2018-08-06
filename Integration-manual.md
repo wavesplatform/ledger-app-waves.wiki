@@ -61,6 +61,7 @@ or
 The error code will returns in error cause.
 
 `SW_CONDITIONS_NOT_SATISFIED` (6985) if some required condition was failed
+`SW_DEVICE_IS_LOCKED` (6986) if device is locked
 
 # Example:
 
@@ -114,6 +115,7 @@ The error code will returns in error cause.
 
 `SW_CONDITIONS_NOT_SATISFIED` (6985) if some required condition was failed
 `SW_BUFFER_OVERFLOW` (6990) if max transaction size was reached (650 bytes for now)
+`SW_DEVICE_IS_LOCKED` (6986) if device is locked
 
 Example:
 
