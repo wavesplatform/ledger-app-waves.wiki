@@ -44,9 +44,9 @@ bip32 path bytes are the bytes of 5 int values. Waves bip32 path prefix is [`574
 
 hex message bytes
 
-`80 04 01 00 14 8000002c80579bfc800000008000000080000001`
+`80 04 01 87 14 8000002c80579bfc800000008000000080000001`
 
-80 [command: 1 byte: 04 hex] [ask user confirmation: 1 byte: 01 hex] [unused: 1 byte: 00 hex] [payload size: 1 byte: 14 hex: 20 bytes] [bip32 path bytes: 20 bytes: ...]
+80 [command: 1 byte: 04 hex] [ask user confirmation: 1 byte: 01 hex] [chain id: 1 byte: 00 hex] [payload size: 1 byte: 14 hex: 20 bytes] [bip32 path bytes: 20 bytes: ...]
 
 ### Answer
 
@@ -66,7 +66,7 @@ The error code will returns in error cause.
 
 Approved request:
 ```
-=> 80040000148000002c80579bfc800000008000000080000001
+=> 80040087148000002c80579bfc800000008000000080000001
 <= 3897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e3350444365616b57636b52764b357656654a6e4379315232724531757442634a4d77749000
 publicKey (base58): 4ovEU8YpbHTurwzw8CDZaCD7m6LpyMTC4nrJcgDHb4Jh
 address: 3PDCeakWckRvK5vVeJnCy1R2rE1utBcJMwt
@@ -74,7 +74,7 @@ address: 3PDCeakWckRvK5vVeJnCy1R2rE1utBcJMwt
 
 Denied request:
 ```
-=> 80040000148000002c80579bfc800000008000000080000001
+=> 80040087148000002c80579bfc800000008000000080000001
 <= 9100
 ```
 
@@ -96,7 +96,7 @@ hex message for last part
 
 `80 02 80 00 18 3ed87...`
 
-`80 02 [last command message: 1 byte: 80 hex] [unused: 1 byte: 00 hex] [payload size byte: 18 hex: 24 bytes] [last 24 tx bytes]`
+`80 02 [last command message: 1 byte: 80 hex] [chain id: 1 byte: 00 hex] [payload size byte: 18 hex: 24 bytes] [last 24 tx bytes]`
 
 For signing order add byte `252` before first byte of payload data, for some data - `253`, for request - `254`, for message - `255`. This byte will not be signed, it tells the device what type of message it is sent to display in the user interface. Nothing needs to be transferred for transactions, the first byte of the tx body data is the transaction type and it will be signed as expected.
 
@@ -118,17 +118,17 @@ The error code will returns in error cause.
 Example:
 
 ```
-=> 800200007b8000002c80579bfc8000000080000000800000010808043897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da1ca8737e159b76
+=> 800200877b8000002c80579bfc8000000080000000800000010808043897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da1ca8737e159b76
 <= 9000
-=> 80028000183ed87810231ea189c0bce5352d630abc0006707269766574
+=> 80028087183ed87810231ea189c0bce5352d630abc0006707269766574
 <= 3fadbf76acb7d05289bf6d43fc5a702564415fa3b7ce26bbfcdc1b79ec6827ba9d4758e586f63004c0dd1a9d937034ed48c3d989d0278f9bfe89c3040e87558a9000
 signature 2Gqr8cjpGUwxgRPjnjb9FGcKBQr7tvSQmZwo17fV5Krd9LQnScDAQyc9wg43DrBRqN1bdFqTqJKXfj44sq4LG4pH
 ```
 
 ```
-=> 800200007b8000002c80579bfc8000000080000000800000010808043897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da1ca8737e159b76
+=> 800200877b8000002c80579bfc8000000080000000800000010808043897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da1ca8737e159b76
 <= 9000
-=> 80028000183ed87810231ea189c0bce5352d630abc0006707269766574
+=> 80028087183ed87810231ea189c0bce5352d630abc0006707269766574
 <= 9100
 ```
 
