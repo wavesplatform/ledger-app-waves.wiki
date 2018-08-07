@@ -48,6 +48,8 @@ hex message bytes
 
 80 [command: 1 byte: 04 hex] [ask user confirmation: 1 byte: 01 hex] [chain id: 1 byte: 00 hex] [payload size: 1 byte: 14 hex: 20 bytes] [bip32 path bytes: 20 bytes: ...]
 
+Chain ID for testnet is 'T' and 'W' for mainnet.
+
 ### Answer
 
 If request success:
