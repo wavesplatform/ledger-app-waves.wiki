@@ -119,7 +119,7 @@ The error code will returns in error cause.
 `SW_BUFFER_OVERFLOW` (6990) if max transaction size was reached (650 bytes for now)
 `SW_DEVICE_IS_LOCKED` (6986) if device is locked
 
-Example:
+Example for 0.9.6:
 
 ```
 => 800200007b8000002c80579bfc8000000080000000800000010808043897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da1ca8737e159b76
