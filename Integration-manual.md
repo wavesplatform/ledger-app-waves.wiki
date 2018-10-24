@@ -89,7 +89,7 @@ hex message for first part
 
 `80 02 00 00 7b 8000 002c...`
 
-`80 02 [not last command message: 1 byte: 00 hex] [unused: 1 byte: 00 hex] [payload size byte: 7b hex: 123 bytes] [bip32 path bytes: 20 bytes: ...] [amount decimals: 1 byte] [fee decimals: 1 byte] [tx chunk bytes: 101 bytes]`
+`80 02 [not last command message: 1 byte: 00 hex] [unused: 1 byte: 00 hex] [payload size byte: 7b hex: 123 bytes] [bip32 path bytes: 20 bytes: ...] [amount decimals: 1 byte] [fee decimals: 1 byte] [data type: 1 byte] [data version: 1 byte] [tx chunk bytes: 98 bytes]`
 
 hex message for next parts
 
@@ -101,7 +101,7 @@ hex message for last part
 
 `80 02 [last command message: 1 byte: 80 hex] [chain id: 1 byte: 00 hex] [payload size byte: 18 hex: 24 bytes] [last 24 tx bytes]`
 
-For signing order add byte `252` before first byte of payload data, for some data - `253`, for request - `254`, for message - `255`. This byte will not be signed, it tells the device what type of message it is sent to display in the user interface. Nothing needs to be transferred for transactions, the first byte of the tx body data is the transaction type and it will be signed as expected.
+For signing order add byte `252` as data type (and `0` for data version), for some data - `253`, for request - `254`, for message - `255`. For different transactions set data type and version equals to tx type and version. This byte will not be signed, it tells the device what type of message it is sent to display in the user interface. Nothing needs to be transferred for transactions, the first byte of the tx body data is the transaction type and it will be signed as expected.
 
 ### Answer
 
