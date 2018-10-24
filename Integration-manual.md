@@ -138,6 +138,10 @@ HID <= 9100
 User denied signing request on Ledger Nano S device.
 ```
 
+## App version
+
+To get app version you need to send `8006` to the device, then it will return 3 bytes: [major version][minor version][patch version]. 
+
 # Communication library
 
 You should pick one for your project language:
