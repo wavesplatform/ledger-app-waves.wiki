@@ -86,7 +86,9 @@ User denied signing request on Ledger Nano S device.
 
 Big message should be chunked by 128 bytes
 
-hex message for first part
+### Until version 1.1.0
+
+hex message for the first part
 
 `80 02 00 00 7b 8000 002c...`
 
@@ -104,23 +106,7 @@ hex message for last part
 
 For signing order add byte `252` as data type (and `0` for data version), for some data - `253`, for request - `254`, for message - `255`. For different transactions set data type and version equals to tx type and version. This byte will not be signed, it tells the device what type of message it is sent to display in the user interface. Nothing needs to be transferred for transactions, the first byte of the tx body data is the transaction type and it will be signed as expected.
 
-### Answer
-
-`SW_OK` (9000) after each chunk
-
-`[signature: 64 bytes] [service status: should be 9000 = SW_OK]` after last one
-
-or
-
-`SW_USER_CANCELLED` (9100) if user canceled the request
-
-The error code will returns in error cause.
-
-`SW_CONDITIONS_NOT_SATISFIED` (6985) if some required condition was failed
-`SW_BUFFER_OVERFLOW` (6990) if max transaction size was reached (650 bytes for now)
-`SW_DEVICE_IS_LOCKED` (6986) if device is locked
-
-Example:
+#### Example:
 
 ```
 HID => 800200577b8000002c80579bfc8000000080000000800000010808040204023897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da1ca8737e
@@ -137,6 +123,59 @@ HID => 800280571b159b763ed87810231ea189c0bce5352d630abc0006707269766574
 HID <= 9100
 User denied signing request on Ledger Nano S device.
 ```
+
+### After version 1.1.0
+
+hex message for the first part
+
+`80 02 [not last command message: 1 byte: 00 hex] [chain id: 1 byte: 00 hex] [payload size byte: 7b hex: 123 bytes] [bip32 path bytes: 20 bytes: ...] [amount decimals: 1 byte] [fee decimals: 1 byte] [data type: 1 byte] [data version: 1 byte] [tx data size: 4 byte] [tx chunk bytes: 94 bytes] [tx chunk bytes: 94 bytes]`
+
+In short, there are only 3 changes:
+
+- chain id should be specified in the first message (can be specified in each)
+- an int data size field is added before the data itself
+- tx data for signature is transmitted twice
+
+These changes are necessary to support data signing of any size - up to 2^256 bytes (limit is the only data size type). Data is sent twice to calculate two sha512 hashes when calculating the signature ed25519. For the details take a look at `stream_eddsa_sign.c`.
+
+#### Example:
+
+```
+HID => 800200577b8000002c80579bfc800000008000000080000001080804020000007e04023897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da
+HID <= 9000
+HID => 800200577b1ca8737e159b763ed87810231ea189c0bce5352d630abc000670726976657404023897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a0
+HID <= 9000
+HID => 80028057220157da1ca8737e159b763ed87810231ea189c0bce5352d630abc0006707269766574
+HID <= beeb42ff67a668d161044141cbff88c8c660344a91c4f798eb7c389c9f5dee3e5a71663b4a12d9780bbbcf7c9f0cc3bb535c1bb4f61f2462def3b8568a9acf029000
+signature 4pPfXjKsqq4ciENfobXDiSvebjFKR7y8vuw5MmQKVrxn4vbukE2vCyarWx5QYTTUv9cpcajMuAKAtvjTikTEtZFF
+```
+
+```
+HID => 800200577b8000002c80579bfc800000008000000080000001080804020000007e04023897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a00157da
+HID <= 9000
+HID => 800200577b1ca8737e159b763ed87810231ea189c0bce5352d630abc000670726976657404023897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e0181121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd742810000000163692c9e25000000000000000100000000000186a0
+HID <= 9000
+HID => 80028057220157da1ca8737e159b763ed87810231ea189c0bce5352d630abc0006707269766574
+HID <= 9100
+User denied signing request on Ledger Nano S device.
+```
+
+## Answer
+
+`SW_OK` (9000) after each chunk
+
+`[signature: 64 bytes] [service status: should be 9000 = SW_OK]` after last one
+
+or
+
+`SW_USER_CANCELLED` (9100) if user canceled the request
+
+The error code will returns in error cause.
+
+`SW_CONDITIONS_NOT_SATISFIED` (6985) if some required condition was failed
+`SW_BUFFER_OVERFLOW` (6990) if max transaction size was reached (650 bytes for now)
+`SW_DEVICE_IS_LOCKED` (6986) if device is locked
+`SW_SIGN_DATA_NOT_MATCH` (9101) if sent data twice is different
 
 ## App version
 
