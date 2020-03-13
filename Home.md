@@ -1,4 +1,4 @@
-# Setup env and test
+# Setup env and test (deprecated)
 
 ## Build
 
