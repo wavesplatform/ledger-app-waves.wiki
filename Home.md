@@ -1,4 +1,4 @@
-# Setup env and test (deprecated)
+# Manual setup dev env and building
 
 ## Build
 
@@ -26,7 +26,7 @@ source env/bin/activate
 pip install ledgerblue
 ```
 
-and then
+and then call
 
 ```
 python -m ledgerblue.loadApp --appFlags 0x40 --path "44'/5741564'" --curve secp256k1 --curve ed25519 --targetId 0x31100003 --delete --tlv  --apdu --fileName bin/app.hex --appName Waves --icon 0100000000ffffff00ffffffff7ffe3ffc1ff80ff007e003c003c007e00ff01ff83ffc7ffeffffffff --dataSize `cat debug/app.map |grep _nvram_data_size | tr -s ' ' | cut -f2 -d' ' `
@@ -41,8 +41,9 @@ make load
 
 ## Run test CLI client app
 
-Now you can try to communicate with it using python script, you need to install the dependencies:
+Now you can try to communicate with this ledger app using the python script CLI client.
 
+First, you need to install the dependencies:
 
 ```
 pip install -r python2.7-dependencies.txt --no-index
