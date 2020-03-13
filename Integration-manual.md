@@ -20,7 +20,7 @@ Waves uses ED25519 signature with X25519 keys (Montgomery form), but Ledger (lik
 * [Java](https://github.com/muquit/libsodium-jna) 
 * [Other languages Libsodium bindings](https://download.libsodium.org/doc/bindings_for_other_languages/)
 
-I use the ED25519 keys and the signature inside the Ledger application, then you need to convert the keys from the device to X25519 format using that function on the client side. Looks like the ED25519 algo from Ledger SDK already installs 'sign' bit into the signature from the public key, so no any additional convertation for signature are needed ([unlike the signature of libsodium](https://gist.github.com/Tolsi/d64fcb09db4ead75e5eeeab445284c93)).
+I use the ED25519 keys and the signature inside the Ledger application, then you need to convert the keys from the device to X25519 format using that function on the client-side. Looks like the ED25519 algo from Ledger SDK already install 'sign' bit into the signature from the public key, so no additional conversation for signature are needed ([unlike the signature of libsodium](https://gist.github.com/Tolsi/d64fcb09db4ead75e5eeeab445284c93)).
 
 # Ledger app protocol
 
@@ -58,12 +58,13 @@ If request success:
 
 or
 
-`SW_USER_CANCELLED` (9100) if user canceled the request
+`SW_USER_CANCELLED` (9100) if the user canceled the request
 
-The error code will returns in error cause.
+The error code will return in error cause.
 
 `SW_CONDITIONS_NOT_SATISFIED` (6985) if some required condition was failed
-`SW_DEVICE_IS_LOCKED` (6986) if device is locked
+
+`SW_DEVICE_IS_LOCKED` (6986) if the device is locked
 
 # Example:
 
@@ -84,7 +85,7 @@ User denied signing request on Ledger Nano S device.
 
 ## Sign message
 
-Big message should be chunked by 128 bytes
+A big message should be chunked by 128 bytes
 
 ### Until version 1.1.0
 
@@ -104,7 +105,7 @@ hex message for last part
 
 `80 02 [last command message: 1 byte: 80 hex] [chain id: 1 byte: 00 hex] [payload size byte: 18 hex: 24 bytes] [last 24 tx bytes]`
 
-For signing order add byte `252` as data type (and `0` for data version), for some data - `253`, for request - `254`, for message - `255`. For different transactions set data type and version equals to tx type and version. This byte will not be signed, it tells the device what type of message it is sent to display in the user interface. Nothing needs to be transferred for transactions, the first byte of the tx body data is the transaction type and it will be signed as expected.
+For signing order add byte `252` as data type (and `0` for data version), for some data - `253`, for request - `254`, for a message - `255`. For different transactions set data type and version equals to tx type and version. This byte will not be signed, it tells the device what type of message it is sent to display in the user interface. Nothing needs to be transferred for transactions, the first byte of the tx body data is the transaction type and it will be signed as expected.
 
 #### Example:
 
@@ -168,18 +169,21 @@ User denied signing request on Ledger Nano S device.
 
 or
 
-`SW_USER_CANCELLED` (9100) if user canceled the request
+`SW_USER_CANCELLED` (9100) if the user canceled the request
 
-The error code will returns in error cause.
+The error code will return in error cause.
 
 `SW_CONDITIONS_NOT_SATISFIED` (6985) if some required condition was failed
+
 `SW_BUFFER_OVERFLOW` (6990) if max transaction size was reached (650 bytes for now)
-`SW_DEVICE_IS_LOCKED` (6986) if device is locked
+
+`SW_DEVICE_IS_LOCKED` (6986) if the device is locked
+
 `SW_SIGN_DATA_NOT_MATCH` (9101) if sent data twice is different
 
 ## App version
 
-To get app version you need to send `8006` to the device, then it will return 3 bytes: [major version][minor version][patch version]. 
+To get the app version you need to send `8006` to the device, then it will return 3 bytes: [major version][minor version][patch version]. 
 
 # Communication library
 
