@@ -1,4 +1,4 @@
-# Manual setup dev env and building
+# Manual setup dev env, building, and testing
 
 ## Build
 
@@ -13,7 +13,7 @@ docker run -t -v ~/Documents/ledger:/home/ledger -i tolsi/ledger-devenv:latest
 
 Then go to project path (for example `/home/ledger/nanos-app-waves`) and build it:
 ```
-make BOLOS_ENV=/opt/ledger-blue/ BOLOS_SDK=/home/nanos-secure-sdk
+make BOLOS_ENV=/opt/ledger/ BOLOS_SDK=/home/nanos-secure-sdk
 ```
 
 That's all!
