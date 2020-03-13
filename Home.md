@@ -39,7 +39,7 @@ make delete
 make load
 ```
 
-## Run test app
+## Run test CLI client app
 
 Now you can try to communicate with it using python script, you need to install the dependencies:
 
