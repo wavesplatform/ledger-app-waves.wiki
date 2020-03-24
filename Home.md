@@ -4,7 +4,7 @@
 
 I think this can be repeated under the Mac OS X or linux.
 
-You must install docker and python 2.7 for debug script.
+You must install docker and python 3.5+ for debug script.
 
 Then start the ledger docker container at host with attached working directory:
 ```
@@ -18,7 +18,7 @@ make BOLOS_ENV=/opt/ledger/ BOLOS_SDK=/home/nanos-secure-sdk
 
 That's all!
 
-Now install it to your ledger (you need to connect it to pc, unlock and be on the main menu screen, not in the app and python 2.7 with `ledgerblue` package also):
+Now install it to your ledger (you need to connect it to pc, unlock and be on the main menu screen, not in the app and python 3.5+ with `ledgerblue` package also):
 
 ```
 virtualenv env
@@ -54,3 +54,5 @@ Then enter the Waves app on your ledger and start `python/ledger-waves.py` scrip
 ```
 python python/ledger-waves.py
 ```
+
+NOTE: now this script use python 2.7, it works, but the latest `ledgerblue` versions require python 3.5+. You can update it or deal with it.
