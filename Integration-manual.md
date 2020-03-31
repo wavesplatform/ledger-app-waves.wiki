@@ -181,6 +181,8 @@ The error code will return in error cause.
 
 `SW_SIGN_DATA_NOT_MATCH` (9101) if sent data twice is different
 
+`SW_DEPRECATED_SIGN_PROTOCOL` (9102) if use 1.1.0+ ledger app version and do not use the new protocol (see protocol update above)
+
 ## App version
 
 To get the app version you need to send `8006` to the device, then it will return 3 bytes: [major version][minor version][patch version]. 
