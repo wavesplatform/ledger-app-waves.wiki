@@ -28,6 +28,11 @@ Service statuses:
 ```
 SW_OK 0x9000
 SW_USER_CANCELLED 0x9100
+SW_SIGN_DATA_NOT_MATCH 0x9101
+SW_DEPRECATED_SIGN_PROTOCOL 0x9102
+SW_INCORRECT_PRECISION_VALUE 0x9103
+SW_INCORRECT_TRANSACTION_TYPE_VERSION 0x9104
+SW_PROTOBUF_DECODING_FAILED 0x9105
 SW_CONDITIONS_NOT_SATISFIED 0x6985
 SW_BUFFER_OVERFLOW 0x6990
 SW_INCORRECT_P1_P2 0x6A86
@@ -161,6 +166,51 @@ HID <= 9100
 User denied signing request on Ledger Nano S device.
 ```
 
+### After version 1.2.0
+
+hex message for the first part
+
+`80 02 [not last command message: 1 byte: 00 hex] [chain id: 1 byte: 00 hex] [payload size byte: 7b hex: 123 bytes] [bip32 path bytes: 20 bytes: ...] [amount decimals: 1 byte] [amount 2 decimals: 1 byte] [fee decimals: 1 byte] [data type: 1 byte] [data version: 1 byte] [tx data size: 4 byte] [tx chunk bytes: 93 bytes]`
+
+In short, there are only 2 changes:
+
+- add protobuf support
+- tx data for signature is transmitted three times
+
+These changes are necessary to support protobuf transactions. First, the data is sent twice to calculate two sha512 hashes when calculating the signature ed25519. Second, the data is sending in a third time to parse data to view it on ledger screen
+
+#### Example:
+
+```
+HID => 800200577b8000002c80579bfc8000000080000000800000010800080403000000a1085712203897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e1a260a2081121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd7428110a08d0620a5bcb2c9b62c2803c206490a160a144b0e
+HID <= 9000
+HID => 800200577b9a86bbcadbe582635152a0bc78755270fdca12270a20954a1224756ade4c578078efb7e9ed576883ec7afd976831e29f2df2d914a1f61080c2d72f1a06707269766574085712203897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e1a260a2081121cb46877fbc5c8059919e2a9cf03
+HID <= 9000
+HID => 800200577bdcf2fbb112020ec38b7d868b7dd7428110a08d0620a5bcb2c9b62c2803c206490a160a144b0e9a86bbcadbe582635152a0bc78755270fdca12270a20954a1224756ade4c578078efb7e9ed576883ec7afd976831e29f2df2d914a1f61080c2d72f1a06707269766574085712203897f7c45e11ef1e2ef9a6d70f37
+HID <= 9000
+HID => 800200577b8053c6a0e0a7b2f4cbb8d7eecebd585d237e1a260a2081121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd7428110a08d0620a5bcb2c9b62c2803c206490a160a144b0e9a86bbcadbe582635152a0bc78755270fdca12270a20954a1224756ade4c578078efb7e9ed576883ec7afd976831e2
+HID <= 9000
+HID => 80028057149f2df2d914a1f61080c2d72f1a06707269766574
+HID <= 7adfe7b52d11a61140087771dd2d483d1306e1aa7d03806b9bf2083e8aca0fd5586ca1d3746a86dc9957597db497a53c08b871c597ed27f0d64139db80a9a4099000
+signature 3TVCLfn1wk6RU9nVzzEoNNVkGByp6Cqp85Co42RxFJbvZPZMV1f2z5UxUAV4hTXW6DWt57kv9C3YxKVqTV1X7ULY
+```
+
+```
+HID => 800200577b8000002c80579bfc8000000080000000800000010800080403000000a1085712203897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e1a260a2081121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd7428110a08d0620a5bcb2c9b62c2803c206490a160a144b0e
+HID <= 9000
+HID => 800200577b9a86bbcadbe582635152a0bc78755270fdca12270a20954a1224756ade4c578078efb7e9ed576883ec7afd976831e29f2df2d914a1f61080c2d72f1a06707269766574085712203897f7c45e11ef1e2ef9a6d70f378053c6a0e0a7b2f4cbb8d7eecebd585d237e1a260a2081121cb46877fbc5c8059919e2a9cf03
+HID <= 9000
+HID => 800200577bdcf2fbb112020ec38b7d868b7dd7428110a08d0620a5bcb2c9b62c2803c206490a160a144b0e9a86bbcadbe582635152a0bc78755270fdca12270a20954a1224756ade4c578078efb7e9ed576883ec7afd976831e29f2df2d914a1f61080c2d72f1a06707269766574085712203897f7c45e11ef1e2ef9a6d70f37
+HID <= 9000
+HID => 800200577b8053c6a0e0a7b2f4cbb8d7eecebd585d237e1a260a2081121cb46877fbc5c8059919e2a9cf03dcf2fbb112020ec38b7d868b7dd7428110a08d0620a5bcb2c9b62c2803c206490a160a144b0e9a86bbcadbe582635152a0bc78755270fdca12270a20954a1224756ade4c578078efb7e9ed576883ec7afd976831e2
+HID <= 9000
+HID => 80028057149f2df2d914a1f61080c2d72f1a06707269766574
+HID <= 9100
+User denied signing request on Ledger Nano S device.
+```
+
+
+
 ## Answer
 
 `SW_OK` (9000) after each chunk
@@ -182,6 +232,12 @@ The error code will return in error cause.
 `SW_SIGN_DATA_NOT_MATCH` (9101) if sent data twice is different
 
 `SW_DEPRECATED_SIGN_PROTOCOL` (9102) if use 1.1.0+ ledger app version and do not use the new protocol (see protocol update above)
+
+`SW_INCORRECT_PRECISION_VALUE` (9103) if incorrect precision was sent for amount or fee
+
+`SW_INCORRECT_TRANSACTION_TYPE_VERSION` (9104) if incorrect transaction type or version was sent
+
+`SW_PROTOBUF_DECODING_FAILED` if decoding of protobuf message was failed
 
 ## App version
 
